@@ -36,8 +36,9 @@ class CNT(nn.Module):
         self.image_size = image_size
         self.zero_shot = zero_shot
         self.pretrain = False
-        # TODO REMOVE!!
-        torch.hub.set_dir('/d/hpc/projects/FRI/pelhanj/CNT_SAM2/models/')
+        # SAM2 weights are cached in the default torch.hub dir (~/.cache/torch on
+        # Linux, %USERPROFILE%\.cache\torch on Windows). Override with the
+        # TORCH_HOME environment variable if needed.
         self.class_embed = nn.Sequential(nn.Linear(emb_dim, 1), nn.LeakyReLU())
         self.bbox_embed = MLP(emb_dim, emb_dim, 4, 3)
         if not self.pretrain:

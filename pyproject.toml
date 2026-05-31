@@ -1,0 +1,48 @@
+[project]
+name = "geco2"
+version = "0.1.0"
+description = "GeCo2: Generalized-Scale Object Counting with Gradual Query Aggregation (inference & demo)"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "torchaudio==2.7.1",
+    "hydra-core>=1.3.2",
+    "omegaconf>=2.3",
+    "scikit-image",
+    "pycocotools",
+    "einops",
+    "numpy<2",
+    "pillow",
+    "tqdm",
+    "matplotlib",
+    "scipy",
+    "iopath",
+    "huggingface-hub==0.34.3",
+    "pydantic<2.11",
+    "gradio==4.44.1",
+    "gradio_image_prompter",
+    # gradio 4.44.1 breaks with newer starlette/fastapi (TemplateResponse
+    # signature change -> "unhashable type: 'dict'"); pin the tested combo.
+    "fastapi==0.115.12",
+    "starlette==0.46.1",
+    # Needed to build the Deformable-DETR CUDA op with --no-build-isolation
+    "setuptools>=61",
+    "wheel",
+]
+
+# cu128 wheels (Blackwell / sm_120 support) used on both Windows and Ubuntu.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+torchvision = [{ index = "pytorch-cu128" }]
+torchaudio = [{ index = "pytorch-cu128" }]
+
+# The repo is run as scripts from its root (e.g. `uv run python inference.py`),
+# not imported as a package, so disable build of the project itself.
+[tool.uv]
+package = false

@@ -1,4 +1,9 @@
 #!/bin/bash
+# Legacy conda-based install (Linux, cu126). PREFERRED setup is now uv-based and
+# cross-platform (Windows + Ubuntu, cu128 / Blackwell-capable):
+#   Windows: pwsh scripts/setup.ps1
+#   Ubuntu:  bash scripts/setup.sh
+# See pyproject.toml. This script is kept as a conda fallback only.
 
 conda create -n test_geco2 python=3.10 -y
 pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu126

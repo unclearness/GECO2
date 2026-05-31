@@ -19,6 +19,9 @@ import torch.nn.functional as F
 from torch.nn.init import xavier_uniform_, constant_
 
 from ..functions import MSDeformAttnFunction
+from ..functions.ms_deform_attn_func import HAS_CUDA_EXT, ms_deform_attn_core_pytorch
+
+_warned_cpu_fallback = False
 
 
 def _is_power_of_2(n):
@@ -109,7 +112,17 @@ class MSDeformAttn(nn.Module):
         else:
             raise ValueError(
                 'Last dim of reference_points must be 2 or 4, but get {} instead.'.format(reference_points.shape[-1]))
-        output = MSDeformAttnFunction.apply(
-            value, input_spatial_shapes, input_level_start_index, sampling_locations, attention_weights, self.im2col_step)
+        if HAS_CUDA_EXT and value.is_cuda:
+            output = MSDeformAttnFunction.apply(
+                value, input_spatial_shapes, input_level_start_index, sampling_locations, attention_weights, self.im2col_step)
+        else:
+            global _warned_cpu_fallback
+            if not _warned_cpu_fallback:
+                warnings.warn(
+                    "MultiScaleDeformableAttention CUDA op unavailable; "
+                    "using the slower pure-PyTorch fallback (ms_deform_attn_core_pytorch).")
+                _warned_cpu_fallback = True
+            output = ms_deform_attn_core_pytorch(
+                value, input_spatial_shapes, sampling_locations, attention_weights)
         output = self.output_proj(output)
         return output

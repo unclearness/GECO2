@@ -15,7 +15,14 @@ import torch.nn.functional as F
 from torch.autograd import Function
 from torch.autograd.function import once_differentiable
 
-import MultiScaleDeformableAttention as MSDA
+try:
+    import MultiScaleDeformableAttention as MSDA
+    HAS_CUDA_EXT = True
+except ImportError:
+    # Compiled CUDA op not available (e.g. not built on this machine).
+    # The MSDeformAttn module falls back to ms_deform_attn_core_pytorch below.
+    MSDA = None
+    HAS_CUDA_EXT = False
 
 
 class MSDeformAttnFunction(Function):
@@ -39,8 +46,12 @@ class MSDeformAttnFunction(Function):
 
 
 def ms_deform_attn_core_pytorch(value, value_spatial_shapes, sampling_locations, attention_weights):
-    # for debug and test only,
-    # need to use cuda version instead
+    # Pure-PyTorch fallback used when the compiled CUDA op is unavailable.
+    # value_spatial_shapes may be a tensor (n_levels, 2); coerce to python ints
+    # so torch.split / reshape below receive plain ints.
+    if torch.is_tensor(value_spatial_shapes):
+        value_spatial_shapes = value_spatial_shapes.tolist()
+    value_spatial_shapes = [(int(h), int(w)) for h, w in value_spatial_shapes]
     N_, S_, M_, D_ = value.shape
     _, Lq_, M_, L_, P_, _ = sampling_locations.shape
     value_list = value.split([H_ * W_ for H_, W_ in value_spatial_shapes], dim=1)

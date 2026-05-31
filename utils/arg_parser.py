@@ -9,12 +9,12 @@ def get_argparser():
     parser.add_argument('--model_name_resumed', default='GECO2FSCD', type=str)
     parser.add_argument(
         '--data_path',
-        default='/storage/datasets/fsc147',
+        default='./data/fsc147',
         type=str
     )
     parser.add_argument(
         '--model_path',
-        default='/d/hpc/projects/FRI/pelhanj/CNT_SAM2/models/',
+        default='.',
         type=str
     )
     parser.add_argument('--dataset', default='fsc147', type=str)
@@ -34,7 +34,7 @@ def get_argparser():
     parser.add_argument('--weight_decay', default=1e-4, type=float)
     parser.add_argument('--batch_size', default=4, type=int)
     parser.add_argument('--dropout', default=0.1, type=float)
-    parser.add_argument('--num_workers', default=8, type=int)
+    parser.add_argument('--num_workers', default=0, type=int)
     parser.add_argument('--max_grad_norm', default=0.1, type=float)
     parser.add_argument('--aux_weight', default=0.3, type=float)
     parser.add_argument('--tiling_p', default=0.5, type=float)
